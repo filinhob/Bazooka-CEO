@@ -9873,16 +9873,25 @@ function unHead(n,sub){ return `<div class="un-h">${uqLogo(n,48,true)||`<span cl
 function renderRedBull(){ const D=escData();
   return `<style>.un-card{border:1px solid #2c2c31;border-radius:14px;padding:14px;margin-bottom:14px;background:linear-gradient(135deg,#1f1416,#161619 55%)}
 .un-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}.un-h h3{margin:0}.un-h small{opacity:.6}.un-badge{width:48px;height:48px;border-radius:12px;background:#3f8f26;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px;transform:rotate(-5deg)}
-.un-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin:6px 0 12px}.un-m{display:flex;align-items:center;gap:6px;background:#0e0e10;border-radius:10px;padding:6px;font-size:13px}.un-m b{flex:1}.un-m span{flex:1;text-align:right;opacity:.5}
+.un-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 16px}.un-m{display:flex;align-items:center;gap:8px;background:#0e0e10;border-radius:10px;padding:8px;font-size:13px}.un-m b{flex:1;min-width:0}.un-m span{flex:1;min-width:0;text-align:right;opacity:.5}.un-m em{font-style:normal;font-weight:800;color:#ffd35a;background:#2a220a;border-radius:8px;padding:3px 9px;white-space:nowrap}.un-sim{border:1px solid #2c2c31;border-radius:14px;padding:14px;margin-bottom:14px;background:#161619}.un-sim p{margin:4px 0 10px;opacity:.7;font-size:13px}.br-s{margin-left:auto;font-weight:800;font-size:12px;color:#ffd35a}
 .br{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px}.br-col{min-width:160px;flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}.br-col>small{text-align:center;opacity:.6}
 .br-m{border:1px solid #3a3a40;border-radius:10px;overflow:hidden;background:#0e0e10}.br-p{display:flex;align-items:center;gap:6px;padding:5px 8px;min-height:38px;font-size:13px}.br-p.win{background:#3a2d0a;color:#ffd35a;font-weight:700}.br-p.out{opacity:.4}</style>
-<h2>Jornadas Under</h2>`+ESC_UNDER.map(([k,n])=>{ if(k==='bars') return copaHtml(n); const J=D[k]||[];
-    return `<div class="un-card">${unHead(n,`Jornada ${J.length} de 6`)}${J.map((j,i)=>`<b>Jornada ${i+1}</b><div class="un-grid">${j.map(([w,l])=>`<div class="un-m">${unAv(w,32)}<b>🏆 ${esc(w)}</b><span>${esc(l)}</span>${unAv(l,32)}</div>`).join('')}</div>`).reverse().join('')}${J.length<6?`<button class="btn primary" onclick="escPlay('${k}')">Jugar jornada ${J.length+1}</button>`:''}</div>`; }).join(''); }
+<h2>Jornadas Under</h2>`+uqSimBox()+ESC_UNDER.map(([k,n])=>{ if(k==='bars') return copaHtml(n); const J=D[k]||[];
+    return `<div class="un-card">${unHead(n,`Jornada ${J.length} de 6`)}${J.map((j,i)=>`<b>Jornada ${i+1}</b><div class="un-grid">${j.map(([w,l,sc])=>`<div class="un-m">${unAv(w,32)}<b>${esc(w)}</b><em>${esc(sc||'vs')}</em><span>${esc(l)}</span>${unAv(l,32)}</div>`).join('')}</div>`).reverse().join('')}</div>`; }).join(''); }
 function copaHtml(n){ const C=escData().copa||[], names=['Cuartos','Semifinales','Final','Campeón'];
-  const slot=(r,i)=>{ const f=C[r]&&fby(C[r][i]), nx=C[r+1]&&C[r+1][i>>1]; return `<div class="br-p ${nx?(f&&nx===f.id?'win':'out'):''}">${f?jAv(f,28)+esc(f.name):'Por definir'}</div>`; };
+  const SC=escData().copaSc||[]; const slot=(r,i)=>{ const f=C[r]&&fby(C[r][i]), nx=C[r+1]&&C[r+1][i>>1]; const isW=nx&&f&&nx===f.id, sc=isW&&SC[r]?SC[r][i>>1]:''; return `<div class="br-p ${nx?(isW?'win':'out'):''}">${f?jAv(f,28)+esc(f.name):'Por definir'}${sc?`<span class="br-s">${esc(sc)}</span>`:''}</div>`; };
   const cols=[8,4,2].map((size,r)=>`<div class="br-col"><small>${names[r]}</small>${Array.from({length:size/2},(_,m)=>`<div class="br-m">${slot(r,2*m)}${slot(r,2*m+1)}</div>`).join('')}</div>`).join('');
   const ch=C[3]&&fby(C[3][0]);
-  return `<div class="un-card">${unHead(n,'Torneo de eliminación directa · 8 escritores')}<div class="br">${cols}<div class="br-col"><small>Campeón</small><div class="br-m"><div class="br-p ${ch?'win':''}">${ch?'🏆 '+jAv(ch,28)+esc(ch.name):'🏆 ?'}</div></div></div></div>${ch?'':`<small class="step-note">⏱️ Se juega sola: una ronda cada 2 meses (en los eventos que organices).</small>`}</div>`; }
+  return `<div class="un-card">${unHead(n,'Torneo de eliminación directa · 8 escritores')}<div class="br">${cols}<div class="br-col"><small>Campeón</small><div class="br-m"><div class="br-p ${ch?'win':''}">${ch?'🏆 '+jAv(ch,28)+esc(ch.name):'🏆 ?'}</div></div></div></div>${ch?'':`<small class="step-note">⏱️ Se juega sola: una ronda cada 2 jornadas de Liga Bazooka (cuartos, semis y final).</small>`}</div>`; }
+
+/* === simular a mano la jornada under de cada periodo de 2 meses (también se sigue simulando sola al acabar tus eventos) === */
+function uqSimBox(){ try{ const E=uqState(), q=E.uq[E.year]||0, baz=uqBaz(E);
+  if(q>=6) return `<div class="un-sim"><b>✅ Temporada ${E.year}: las 6 jornadas under ya se han simulado.</b><p>La siguiente jornada será al empezar la próxima temporada.</p></div>`;
+  const copa=((q+1)%2===0), ok=baz>q;
+  return `<div class="un-sim"><b>🎤 Jornada under ${q+1} de 6 · ${esc(UQ_MESES[q])} ${E.year}</b><p>Se desbloquea una jornada under por cada jornada de Liga Bazooka que juegues (esta temporada: ${baz}). Simula una jornada de Pluma en Punga y de Barras del West${'. La Copa Bars se juega sola: una ronda cada 2 jornadas de Liga Bazooka'}.</p>${ok?`<button class="btn primary" onclick="uqManual()">▶ Simular jornada under</button>`:`<button class="btn" disabled>🔒 Juega la jornada ${q+1} de Liga Bazooka para desbloquearla</button>`}</div>`; }catch(e){ console.error(e); return ''; } }
+function uqManual(){ const E=uqState(), q=E.uq[E.year]||0; if(q>=6){ toast('Ya se simularon las 6 jornadas under de esta temporada.'); return; }
+  if(uqBaz(E)<=q){ toast(`Antes tienes que jugar la jornada ${q+1} de Liga Bazooka.`); return; }
+  uqRun(E,q+1); const list=E.uPop||[]; E.uPop=[]; E.uNew=false; save(); render(); if(list.length) uqPop(list); }
 function copaPlay(){ const D=escData(), s=cur(), C=D.copa||(D.copa=[]);
   if(!C.length){ const R=UNDER_ROSTER.bars||[]; let pool=shuffle(state.freestylers.filter(f=>R.includes(f.name)&&!signedLeagueOf(s,f.id)));
     if(pool.length<8) pool=pool.concat(shuffle(state.freestylers.filter(f=>!pool.includes(f))));
@@ -10780,14 +10789,14 @@ function renderAct(){ const E=jData(), a=E.act, def=ldef(a.key), H=ESC_HOSTS[a.h
 const UQ_MESES=['febrero','abril','junio','agosto','octubre','diciembre'];
 function uqState(){ const E=jData(); if(!E.uq) E.uq={}; if(E.uq[E.year]==null) E.uq[E.year]=0; return E; }
 function uqFreePool(k){ const s=cur(), R=UNDER_ROSTER[k]||[]; return shuffle(state.freestylers.filter(f=>R.includes(f.name) && !signedLeagueOf(s,f.id))); }
-function uqPairBattle(a,b){ if(Math.random()>1/(1+Math.pow(10,(b.nivel-a.nivel)/18))) [a,b]=[b,a]; jBaja(b,jEsBody(a,b)); jSube(a,1); a.fama=Math.min(99,a.fama+1); return [a,b]; }
+function uqPairBattle(a,b){ if(Math.random()>1/(1+Math.pow(10,(b.nivel-a.nivel)/18))) [a,b]=[b,a]; const body=jEsBody(a,b), g=a.nivel-b.nivel, r=Math.random(); const sc= body ? '3-0 Body' : (g<0 ? (r<0.75?'2-1':'3-0') : (r<0.55?'3-0':'2-1')); jBaja(b,body); jSube(a,1); a.fama=Math.min(99,a.fama+1); return [a,b,sc]; }
 function uqJornada(k){ const D=escData(), J=D[k]||(D[k]=[]); if(J.length>=6) return null;
   const pool=uqFreePool(k).slice(0,10); if(pool.length<2) return {matches:[],note:'No quedaban escritores libres'};
-  const out=[]; for(let i=0;i+1<pool.length;i+=2){ const [w,l]=uqPairBattle(pool[i],pool[i+1]); out.push([w.name,l.name]); }
+  const out=[]; for(let i=0;i+1<pool.length;i+=2){ const [w,l,sc]=uqPairBattle(pool[i],pool[i+1]); out.push([w.name,l.name,sc]); }
   J.push(out); return {matches:out, n:J.length}; }
 function uqCopaRound(){ const D=escData(), C=D.copa||(D.copa=[]); if(C.length>=4) return null;
-  const prev=C[C.length-1], next=[], matches=[]; for(let i=0;i<prev.length;i+=2){ const [w,l]=uqPairBattle(fby(prev[i]),fby(prev[i+1])); next.push(w.id); matches.push([w.name,l.name]); }
-  C.push(next); return {matches, round:['Cuartos','Semifinales','Final'][C.length-2], champ: C.length===4 ? fby(next[0]).name : null}; }
+  const prev=C[C.length-1], next=[], matches=[]; for(let i=0;i<prev.length;i+=2){ const [w,l,sc]=uqPairBattle(fby(prev[i]),fby(prev[i+1])); next.push(w.id); matches.push([w.name,l.name,sc]); }
+  C.push(next); (D.copaSc=D.copaSc||[])[C.length-2]=matches.map(m=>m[2]); return {matches, round:['Cuartos','Semifinales','Final'][C.length-2], champ: C.length===4 ? fby(next[0]).name : null}; }
 function uqCopa(first){ const D=escData(), s=cur(), C=D.copa||(D.copa=[]);
   if(!C.length){ const R=UNDER_ROSTER.bars||[]; let pool=shuffle(state.freestylers.filter(f=>R.includes(f.name)&&!signedLeagueOf(s,f.id)));
     if(pool.length<8) pool=pool.concat(shuffle(state.freestylers.filter(f=>!pool.includes(f)&&!signedLeagueOf(s,f.id))));
@@ -10795,7 +10804,6 @@ function uqCopa(first){ const D=escData(), s=cur(), C=D.copa||(D.copa=[]);
   return uqCopaRound(); }
 function uqSimQuarter(E,q){ const res={q, comps:[]};
   [['punga','Pluma en Punga'],['west','Barras del West']].forEach(([k,n])=>{ const r=uqJornada(k); if(r) res.comps.push({key:k,name:n,title:'Jornada '+(r.n||'—'),matches:r.matches,note:r.note}); });
-  const r=(q%2===0)?uqCopa():null; if(r) res.comps.push({key:'bars',name:'Copa Bars',title:r.round,matches:r.matches,champ:r.champ});
   res.tw=uqTweets(res); return res; }
 function uqTweets(res){ const accs=shuffle(TWITTEROS.filter(t=>!t.special).map(twAcc)); const tw=[], used=new Set();
   const mk=(acc,text,at)=>({h:acc.handle,n:acc.name,c:acc.country||null,v:!!acc.verified,img:acc.img||null,text,sent:0,at,likes:Math.round(Math.pow(Math.random(),2)*900)+rint(2,40),rts:rint(0,80),cm:rint(0,25)});
@@ -10806,22 +10814,28 @@ function uqTweets(res){ const accs=shuffle(TWITTEROS.filter(t=>!t.special).map(t
   res.comps.forEach((c,ci)=>{ if(!c.matches.length) return; shuffle(c.matches.slice()).slice(0,c.key==='bars'?1:2).forEach(([w,l])=>{ const a=fan(w)||any(); used.add(a.handle); tw.push(mk(a,fill(pick(TXT),{w,l,c:c.name}),ci)); });
     if(c.champ){ const a=any(); used.add(a.handle); tw.push(mk(a,`🏆 ${c.champ} es el campeón de la ${c.name}. Merecidísimo`,ci)); } });
   return tw; }
-function uqCheck(dateIso){ const E=uqState(); if(!dateIso || +dateIso.slice(0,4)!==E.year) return;
-  const due=Math.floor((+dateIso.slice(5,7)-1)/2);   // trimestres ya completados al llegar a esa fecha
-  uqRun(E,due); }
+function uqBaz(E){ return (E.list||[]).filter(j=>j.key==='fms_argentina' && j.year===E.year).length; }   // jornadas de Liga Bazooka jugadas esta temporada
+function uqCopaAuto(E){ let did=false;
+  for(let g=0; g<4; g++){ const C=escData().copa||[], played=C.length?C.length-1:0; if(played>=Math.min(3,Math.floor(uqBaz(E)/2))) break;
+    const r=uqCopa(); if(!r) break;
+    const res={q:0, copaOnly:true, year:E.year, comps:[{key:'bars',name:'Copa Bars',title:r.round,matches:r.matches,champ:r.champ}]}; res.tw=uqTweets(res);
+    try{ if(r.champ){ const f=state.freestylers.find(x=>x.name===r.champ); if(f){ uqHot(f); uqHot(f); uqHot(f); } } }catch(e){ console.error(e); }
+    (E.uPop=E.uPop||[]).push(res); did=true; }
+  if(did){ E.uNew=true; save(); } }
+function uqCheck(dateIso){ const E=uqState(); try{ uqCopaAuto(E); }catch(e){ console.error(e); } if(uqBaz(E)>(E.uq[E.year]||0)){ E.uNew=true; save(); } }
 function uqRun(E,due){ let did=0; while(E.uq[E.year]<due && E.uq[E.year]<6){ const q=E.uq[E.year]+1; const r=uqSimQuarter(E,q); r.year=E.year; (E.uPop=E.uPop||[]).push(r); E.uq[E.year]=q; did++; } if(did) save(); }
 var UQ_ANIM=null;
 function uqMaybePop(){ if(!state.company) return; const E=jData(); if(!E || !E.uPop || !E.uPop.length || E.act) return; const mr=document.getElementById('modalRoot'); if(!mr || mr.innerHTML) return;
   const list=E.uPop; E.uPop=[]; save(); uqPop(list); }
 function uqPop(list){
-  const css='<style>.uq-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:6px 0 10px}.uq-m{display:flex;align-items:center;gap:6px;background:#0e0e10;border-radius:10px;padding:6px;font-size:13px}.uq-m b{flex:1}.uq-m span{flex:1;text-align:right;opacity:.55}.uq-q{margin:0 0 4px}</style>';
+  const css='<style>.uq-g{display:grid;grid-template-columns:1fr;gap:8px;margin:8px 0 4px}.uq-m{display:flex;align-items:center;gap:8px;background:#0e0e10;border-radius:10px;padding:8px;font-size:13px}.uq-m b{flex:1;min-width:0}.uq-m span{flex:1;min-width:0;text-align:right;opacity:.55}.uq-m em{font-style:normal;font-weight:800;font-size:13px;color:#ffd35a;background:#2a220a;border-radius:8px;padding:3px 9px;white-space:nowrap}.uq-q{margin:0 0 8px}.uq-c{margin:0 0 18px;padding:12px;border:1px solid #2c2c31;border-radius:12px;background:#141417}.uq-c:last-child{margin-bottom:0}</style>';
   const av=n=>{ const f=state.freestylers.find(x=>x.name===n); return f?jAv(f,28):''; };
-  const body=list.map(r=>`<div class="step uq-sec"><h3 class="uq-q">🎤 Under · Periodo ${r.q} (${esc(UQ_MESES[r.q-1])} ${r.year})</h3>${r.comps.map(c=>`<b>${uqLogo(c.name,26)}${esc(c.name)} · ${esc(c.title)}</b>${c.matches.length?`<div class="uq-g">${c.matches.map(([w,l])=>`<div class="uq-m">${av(w)}<b>🏆 ${esc(w)}</b><span>${esc(l)}</span>${av(l)}</div>`).join('')}</div>`:`<p class="step-note">${esc(c.note||'Sin batallas')}</p>`}${c.champ?`<p>🏆 <b>${esc(c.champ)}</b> campeón de la ${esc(c.name)}</p>`:''}`).join('')}</div>`).join('');
+  const body=list.map(r=>`<div class="step uq-sec"><h3 class="uq-q">${r.copaOnly?`🏆 Under · Copa Bars ${r.year}`:`🎤 Under · Jornada ${r.q} (${esc(UQ_MESES[r.q-1])} ${r.year})`}</h3>${r.comps.map(c=>`<div class="uq-c"><b>${uqLogo(c.name,26)}${esc(c.name)} · ${esc(c.title)}</b>${c.matches.length?`<div class="uq-g">${c.matches.map(([w,l,sc])=>`<div class="uq-m">${av(w)}<b>${esc(w)}</b><em>${esc(sc||'vs')}</em><span>${esc(l)}</span>${av(l)}</div>`).join('')}</div>`:`<p class="step-note">${esc(c.note||'Sin batallas')}</p>`}${c.champ?`<p>🏆 <b>${esc(c.champ)}</b> campeón de la ${esc(c.name)}</p>`:''}</div>`).join('')}</div>`).join('');
   const tw=list.flatMap(r=>r.tw||[]); document.body.classList.add('noscroll'); const tok={}; UQ_ANIM=tok;
   openModal(`${css}<h3 class="lu-title">🎤 Jornadas Under · resultados</h3>
     <div class="lu-wrap"><div class="pv-list" id="uqList">${body}</div>
       <div class="lu-x"><div class="lu-xhead"><span class="lu-xlogo">𝕏</span> Tendencias · <b>#LBEUnder</b><span class="lu-live" id="luLive"><i></i>EN DIRECTO</span></div><div class="lu-feed" id="luFeed"></div></div></div>
-    <div class="lu-res" id="luRes"><small>Se simulan solas cada 2 meses. Sin ingresos ni gastos: solo suben o bajan nivel y fama de los escritores.</small></div>
+    <div class="lu-res" id="luRes"><small>Una jornada under por cada jornada de Liga Bazooka. Sin ingresos ni gastos: solo suben o bajan nivel y fama de los escritores.</small></div>
     <div class="modal-actions"><button class="btn" id="uqSkip" onclick="uqSkip()">Mostrar todo</button><button class="btn primary" onclick="UQ_ANIM=null; closeModal(); render()">Cerrar</button></div>`, 'lineup');
   const feed=document.getElementById('luFeed'); const show=i=>{ const t=tw[i]; if(t&&feed) feed.insertAdjacentHTML('afterbegin',luTweetHtml(t)); };
   const fin=()=>{ const lv=document.getElementById('luLive'); if(lv) lv.classList.add('off'); const b=document.getElementById('uqSkip'); if(b) b.disabled=true; };
@@ -10829,7 +10843,7 @@ function uqPop(list){
   tw.forEach((t,i)=>setTimeout(()=>{ if(UQ_ANIM===tok) show(i); },600+i*700)); setTimeout(()=>{ if(UQ_ANIM===tok) fin(); },900+tw.length*700); }
 // hooks: al acabar un evento (se alcanza su fecha), al cambiar de año (se completan los trimestres que falten) y al volver a la pantalla
 { const bR=jBattleRun; jBattleRun=function(){ const E=jData(), a=E.act, d=a&&a.battleDate, was=a&&a.w; const r=bR.apply(this,arguments); try{ if(was===2 && E.act && E.act.w===3) uqCheck(d); }catch(e){ console.error(e); } return r; }; }
-{ const nY=jNewYear; jNewYear=function(){ try{ const E=uqState(); uqRun(E,6); }catch(e){ console.error(e); } return nY.apply(this,arguments); }; }
+{ const nY=jNewYear; jNewYear=function(){ return nY.apply(this,arguments); }; }
 { const r0=render; render=function(){ const o=r0.apply(this,arguments); try{ uqMaybePop(); }catch(e){ console.error(e); } return o; }; }
 
 /* ======================================================================
